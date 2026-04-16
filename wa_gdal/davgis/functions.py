@@ -73,8 +73,7 @@ def Buffer(input_shp, output_shp, distance):
     return output_shp
 
 
-def Feature_to_Raster(input_shp, output_tiff,
-                      cellsize, field_name=False, NoData_value=-9999):
+def Feature_to_Raster(input_shp, output_tiff, cellsize, field_name=False, NoData_value=-9999):
     """
     Converts a shapefile into a raster
     """
@@ -145,8 +144,7 @@ def List_Fields(input_lyr):
     return names_ls
 
 
-def Raster_to_Array(input_tiff, ll_corner, x_ncells, y_ncells,
-                    values_type='float32'):
+def Raster_to_Array(input_tiff, ll_corner, x_ncells, y_ncells, values_type='float32'):
     """
     Loads a raster into a numpy array
     """
@@ -196,8 +194,7 @@ def Raster_to_Array(input_tiff, ll_corner, x_ncells, y_ncells,
     return array
 
 
-def Resample(input_tiff, output_tiff, cellsize, method=None,
-             NoData_value=-9999):
+def Resample(input_tiff, output_tiff, cellsize, method=None, NoData_value=-9999):
     """
     Resamples a raster to a different spatial resolution
     """
@@ -227,11 +224,9 @@ def Resample(input_tiff, output_tiff, cellsize, method=None,
     out_driver = gdal.GetDriverByName('GTiff')
     if os.path.exists(output_tiff):
         out_driver.Delete(output_tiff)
-    out_source = out_driver.Create(output_tiff, x_ncells, y_ncells,
-                                   1, inp_data_type)
+    out_source = out_driver.Create(output_tiff, x_ncells, y_ncells, 1, inp_data_type)
     out_source.GetRasterBand(1).SetNoDataValue(NoData_value)
-    out_source.SetGeoTransform((top_left_x, cellsize, rot_1,
-                                top_left_y, rot_2, -cellsize))
+    out_source.SetGeoTransform((top_left_x, cellsize, rot_1, top_left_y, rot_2, -cellsize))
     out_source.SetProjection(inp_srs)
 
     # Resampling
@@ -471,9 +466,7 @@ def List_Datasets(path, ext):
     return datsets_ls
 
 
-def NetCDF_to_Raster(input_nc, output_tiff, ras_variable,
-                     x_variable='longitude', y_variable='latitude',
-                     crs={'variable': 'crs', 'wkt': 'crs_wkt'}, time=None):
+def NetCDF_to_Raster(input_nc, output_tiff, ras_variable, x_variable='longitude', y_variable='latitude', crs={'variable': 'crs', 'wkt': 'crs_wkt'}, time=None):
     """
     Extract a layer from a netCDF file and save it as a raster file.
 
@@ -677,8 +670,7 @@ def Get_Extent(input_lyr):
     return (x_min, y_min, x_max, y_max)
 
 
-def Interpolation_Default(input_shp, field_name, output_tiff,
-                          method='nearest', cellsize=None):
+def Interpolation_Default(input_shp, field_name, output_tiff, method='nearest', cellsize=None):
     '''
     Interpolate point data into a raster
 
@@ -734,8 +726,7 @@ def Interpolation_Default(input_shp, field_name, output_tiff,
     return output_tiff
 
 
-def Kriging_Interpolation_Points(input_shp, field_name, output_tiff, cellsize,
-                                 bbox=None):
+def Kriging_Interpolation_Points(input_shp, field_name, output_tiff, cellsize, bbox=None):
     """
     Interpolate point data using Ordinary Kriging
 

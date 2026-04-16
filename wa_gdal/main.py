@@ -32,19 +32,15 @@ def run_HANTS(rasters_path_inp, name_format,
     takes a folder with geotiffs raster data as an input, creates a netcdf
     file, and optionally export the data back to geotiffs.
     '''
-    create_netcdf(rasters_path_inp, name_format, start_date, end_date,
-                  latlim, lonlim, cellsize, nc_path,
-                  epsg, fill_val)
-    HANTS_netcdf(nc_path, nb, nf, HiLo, low, high, fet, dod, delta,
-                 fill_val)
+    create_netcdf(rasters_path_inp, name_format, start_date, end_date, latlim, lonlim, cellsize, nc_path, epsg, fill_val)
+    HANTS_netcdf(nc_path, nb, nf, HiLo, low, high, fet, dod, delta, fill_val)
+
     if rasters_path_out:
         export_tiffs(rasters_path_out, nc_path, name_format, export_hants_only)
     return nc_path
 
 
-def create_netcdf(rasters_path, name_format, start_date, end_date,
-                  latlim, lonlim, cellsize, nc_path,
-                  epsg=4326, fill_val=-9999.0):
+def create_netcdf(rasters_path, name_format, start_date, end_date, latlim, lonlim, cellsize, nc_path, epsg=4326, fill_val=-9999.0):
     '''
     This function creates a netcdf file from a folder with geotiffs rasters to
     be used to run HANTS.
@@ -71,7 +67,7 @@ def create_netcdf(rasters_path, name_format, start_date, end_date,
     empty_vec[:] = fill_val
 
     # Create netcdf file
-    print 'Creating netCDF file...'
+    print('Creating netCDF file...')
     nc_file = netCDF4.Dataset(nc_path, 'w', format="NETCDF4")
 
     # Create Dimensions
@@ -84,13 +80,11 @@ def create_netcdf(rasters_path, name_format, start_date, end_date,
     crs_var.grid_mapping_name = 'latitude_longitude'
     crs_var.crs_wkt = spa_ref
 
-    lat_var = nc_file.createVariable('latitude', 'f8', ('latitude'),
-                                     fill_value=fill_val)
+    lat_var = nc_file.createVariable('latitude', 'f8', ('latitude'), fill_value=fill_val)
     lat_var.units = 'degrees_north'
     lat_var.standard_name = 'latitude'
 
-    lon_var = nc_file.createVariable('longitude', 'f8', ('longitude'),
-                                     fill_value=fill_val)
+    lon_var = nc_file.createVariable('longitude', 'f8', ('longitude'), fill_value=fill_val)
     lon_var.units = 'degrees_east'
     lon_var.standard_name = 'longitude'
 
@@ -99,30 +93,21 @@ def create_netcdf(rasters_path, name_format, start_date, end_date,
     time_var.standard_name = 'time'
     time_var.calendar = 'gregorian'
 
-    code_var = nc_file.createVariable('code', 'i4', ('latitude', 'longitude'),
-                                      fill_value=fill_val)
+    code_var = nc_file.createVariable('code', 'i4', ('latitude', 'longitude'), fill_value=fill_val)
 
-    outliers_var = nc_file.createVariable('outliers', 'i4',
-                                          ('latitude', 'longitude', 'time'),
-                                          fill_value=fill_val)
+    outliers_var = nc_file.createVariable('outliers', 'i4', ('latitude', 'longitude', 'time'), fill_value=fill_val)
     outliers_var.long_name = 'outliers'
 
-    original_var = nc_file.createVariable('original_values', 'f8',
-                                          ('latitude', 'longitude', 'time'),
-                                          fill_value=fill_val)
+    original_var = nc_file.createVariable('original_values', 'f8', ('latitude', 'longitude', 'time'), fill_value=fill_val)
     original_var.long_name = 'original values'
 
-    hants_var = nc_file.createVariable('hants_values', 'f8',
-                                       ('latitude', 'longitude', 'time'),
-                                       fill_value=fill_val)
+    hants_var = nc_file.createVariable('hants_values', 'f8', ('latitude', 'longitude', 'time'), fill_value=fill_val)
     hants_var.long_name = 'hants values'
 
-    combined_var = nc_file.createVariable('combined_values', 'f8',
-                                          ('latitude', 'longitude', 'time'),
-                                          fill_value=fill_val)
+    combined_var = nc_file.createVariable('combined_values', 'f8', ('latitude', 'longitude', 'time'), fill_value=fill_val)
     combined_var.long_name = 'combined values'
 
-    print '\tVariables created'
+    print('\tVariables created')
 
     # Load data
     lat_var[:] = lat_ls
@@ -135,7 +120,7 @@ def create_netcdf(rasters_path, name_format, start_date, end_date,
     bbox = [lonlim[0], latlim[0], lonlim[1], latlim[1]]
 
     # Raster loop
-    print '\tExtracting data from rasters...'
+    print('\tExtracting data from rasters...')
     for tt in range(len(dates_ls)):
 
         # Raster
@@ -149,9 +134,7 @@ def create_netcdf(rasters_path, name_format, start_date, end_date,
             ras_clipped = os.path.join(temp_dir, 'c_' + ras)
             Clip(ras_resampled, ras_clipped, bbox)
             # Raster to Array
-            array = Raster_to_Array(ras_resampled,
-                                    ll_corner, lon_n, lat_n,
-                                    values_type='float32')
+            array = Raster_to_Array(ras_resampled, ll_corner, lon_n, lat_n, values_type='float32')
             # Store values
             original_var[:, :, tt] = array
 
@@ -161,7 +144,7 @@ def create_netcdf(rasters_path, name_format, start_date, end_date,
 
     # Close file
     nc_file.close()
-    print 'NetCDF file created'
+    print('NetCDF file created')
 
     # Return
     return nc_path
@@ -197,12 +180,10 @@ def HANTS_netcdf(nc_path, nb, nf, HiLo, low, high, fet, dod, delta,
 
     # Loop
     counter = 1
-    print 'Running HANTS...'
+    print('Running HANTS...')
     for m in range(rows):
         for n in range(cols):
-            print '\t{0}/{1}\tlat: {2}\tlon: {3}'.format(counter, size_st,
-                                                         lat_values[m],
-                                                         lon_values[n])
+            print('\t{0}/{1}\tlat: {2}\tlon: {3}'.format(counter, size_st, lat_values[m], lon_values[n]))
 
             y = np.array(original_values[m, n, :], dtype=np.float64)
 
@@ -214,7 +195,7 @@ def HANTS_netcdf(nc_path, nb, nf, HiLo, low, high, fet, dod, delta,
             values_hants[m, n, :] = yr
             outliers_hants[m, n, :] = outliers
 
-            counter = counter + 1
+            counter += 1
 
     nc_file.variables['hants_values'][:] = values_hants
     nc_file.variables['outliers'][:] = outliers_hants
@@ -428,11 +409,12 @@ def export_tiffs(rasters_path_out, nc_path, name_format,
     obtained by the HANTS algorithm disregarding of the original values.
     '''
     # Print
-    print 'Exporting...'
+    print('Exporting...')
 
     # Create folders
     if not os.path.exists(rasters_path_out):
         os.makedirs(rasters_path_out)
+
     # Read time data
     nc_file = netCDF4.Dataset(nc_path, 'r')
     time_var = nc_file.variables['time'][:]
@@ -446,15 +428,11 @@ def export_tiffs(rasters_path_out, nc_path, name_format,
 
     # Loop through netcdf file
     for yyyymmdd in time_var:
-        print '\t{0}'.format(yyyymmdd)
+        print('\t{0}'.format(yyyymmdd))
         output_name = rasters_path_out + os.sep + name_format.format(yyyymmdd)
-        NetCDF_to_Raster(input_nc=nc_path, output_tiff=output_name,
-                         ras_variable=variable_selected,
-                         x_variable='longitude', y_variable='latitude',
-                         crs={'variable': 'crs', 'wkt': 'crs_wkt'},
-                         time={'variable': 'time', 'value': yyyymmdd})
-    # Return
-    print 'Done'
+        NetCDF_to_Raster(input_nc=nc_path, output_tiff=output_name, ras_variable=variable_selected, x_variable='longitude', y_variable='latitude', crs={'variable': 'crs', 'wkt': 'crs_wkt'}, time={'variable': 'time', 'value': yyyymmdd})
+
+    print('Done')
     return rasters_path_out
 
 
