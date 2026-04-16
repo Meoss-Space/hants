@@ -23,6 +23,11 @@ from rpy2.robjects import pandas2ri
 from scipy.interpolate import griddata
 
 
+gdal.UseExceptions()
+ogr.UseExceptions()
+osr.UseExceptions()
+
+
 def Buffer(input_shp, output_shp, distance):
     """
     Creates a buffer of the input shapefile by a given distance
