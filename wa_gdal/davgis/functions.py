@@ -261,8 +261,7 @@ def Resample(input_tiff, output_tiff, cellsize, method=None,
     return output_tiff
 
 
-def Array_to_Raster(input_array, output_tiff, ll_corner, cellsize,
-                    srs_wkt):
+def Array_to_Raster(input_array, output_tiff, ll_corner, cellsize, srs_wkt):
     """
     Saves an array into a raster file
     """
@@ -281,8 +280,7 @@ def Array_to_Raster(input_array, output_tiff, ll_corner, cellsize,
     out_top_left_x = ll_corner[0]
     out_top_left_y = ll_corner[1] + cellsize*y_ncells
 
-    out_source.SetGeoTransform((out_top_left_x, cellsize, 0,
-                                out_top_left_y, 0, -cellsize))
+    out_source.SetGeoTransform((out_top_left_x, cellsize, 0, out_top_left_y, 0, -cellsize))
     out_source.SetProjection(str(srs_wkt))
     out_band.WriteArray(input_array)
 
