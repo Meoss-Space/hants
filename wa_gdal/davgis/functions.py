@@ -15,13 +15,12 @@ import math
 import tempfile
 import warnings
 
-from osgeo import ogr, gdal, osr
-import pandas as pd
-import numpy as np
 import netCDF4
-from scipy.interpolate import griddata
+import numpy as np
+from osgeo import ogr, gdal, osr
 import rpy2.robjects as robjects
 from rpy2.robjects import pandas2ri
+from scipy.interpolate import griddata
 
 
 def Buffer(input_shp, output_shp, distance):

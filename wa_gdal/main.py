@@ -7,19 +7,20 @@ Contact: g.espinoza@un-ihe.org
 Repository: https://github.com/gespinoza/hants
 Module: hants
 """
+from copy import deepcopy
+from datetime import datetime
+import math
+import os
+import tempfile
+import warnings
 
-from __future__ import division
 import netCDF4
 import pandas as pd
 import numpy as np
-import math
-from .davgis.functions import (Spatial_Reference, List_Datasets, Clip,
-                               Resample, Raster_to_Array, NetCDF_to_Raster)
-import os
-import tempfile
-from copy import deepcopy
+
 import matplotlib.pyplot as plt
-import warnings
+
+from .davgis.functions import Spatial_Reference, List_Datasets, Clip, Resample, Raster_to_Array, NetCDF_to_Raster
 
 
 def run_HANTS(rasters_path_inp, name_format,
