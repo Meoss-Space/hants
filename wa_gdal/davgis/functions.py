@@ -510,13 +510,21 @@ def NetCDF_to_Raster(input_nc, output_tiff, ras_variable,
     gdal_datatype = gdaltype_from_dtype(inp_array.dtype)
     NoData_value = inp_nc.variables[ras_variable]._FillValue
 
-    if type(crs) == str:
+    if isinstance(crs, str):
         srs_wkt = crs
     else:
         crs_variable = crs['variable']
         crs_wkt = crs['wkt']
-        exec('srs_wkt = str(inp_nc.variables["{0}"].{1})'.format(crs_variable,
-                                                                 crs_wkt))
+
+        if crs_variable not in inp_nc.variables:
+            raise KeyError(f"Variable CRS '{crs_variable}' absente du NetCDF")
+
+        var = inp_nc.variables[crs_variable]
+
+        if not hasattr(var, crs_wkt):
+            raise AttributeError(f"Attribut '{crs_wkt}' absent de {crs_variable}")
+
+        srs_wkt = str(getattr(var, crs_wkt))
 
     inp_x = inp_nc.variables[x_variable]
     inp_y = inp_nc.variables[y_variable]
