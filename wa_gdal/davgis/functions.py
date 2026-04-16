@@ -10,21 +10,18 @@ This module is a python wrapper to simplify scripting and automation of common
 GIS workflows used in water resources.
 """
 
-from __future__ import division
 import os
 import math
 import tempfile
 import warnings
-import ogr
-import osr
-import gdal
+
+from osgeo import ogr, gdal, osr
 import pandas as pd
+import numpy as np
 import netCDF4
 from scipy.interpolate import griddata
 import rpy2.robjects as robjects
 from rpy2.robjects import pandas2ri
-
-np = pd.np
 
 
 def Buffer(input_shp, output_shp, distance):
@@ -189,11 +186,11 @@ def Raster_to_Array(input_tiff, ll_corner, x_ncells, y_ncells,
     temp_source = None
 
     # Read array
-    d_type = pd.np.dtype(values_type)
+    d_type = np.dtype(values_type)
     out_lyr = gdal.Open(temp_tiff)
     array = out_lyr.ReadAsArray(0, 0, out_lyr.RasterXSize,
                                 out_lyr.RasterYSize).astype(d_type)
-    array[pd.np.isclose(array, NoData_value)] = pd.np.nan
+    array[np.isclose(array, NoData_value)] = np.nan
     out_lyr = None
 
     return array
@@ -379,8 +376,8 @@ def Raster_to_Points(input_tiff, output_shp):
     top_left_y_center = top_left_y + cellsize_y/2.0
 
     # Read array
-    array = inp_lyr.ReadAsArray(0, 0, x_tot_n, y_tot_n)  # .astype(pd.np.float)
-    array[pd.np.isclose(array, NoData_value)] = pd.np.nan
+    array = inp_lyr.ReadAsArray(0, 0, x_tot_n, y_tot_n)  # .astype(np.float)
+    array[np.isclose(array, NoData_value)] = np.nan
 
     # Output
     out_srs = osr.SpatialReference()
@@ -400,7 +397,7 @@ def Raster_to_Points(input_tiff, output_shp):
     for xi in range(x_tot_n):
         for yi in range(y_tot_n):
             value = array[yi, xi]
-            if ~pd.np.isnan(value):
+            if ~np.isnan(value):
                 feature_out = ogr.Feature(out_lyr_defn)
 
                 feature_out.SetField2(0, value)
@@ -509,7 +506,7 @@ def NetCDF_to_Raster(input_nc, output_tiff, ras_variable,
 
     # Transpose array if necessary
     if y_index > x_index:
-        inp_array = pd.np.transpose(inp_array)
+        inp_array = np.transpose(inp_array)
 
     # Additional parameters
     gdal_datatype = gdaltype_from_dtype(inp_array.dtype)
@@ -526,10 +523,8 @@ def NetCDF_to_Raster(input_nc, output_tiff, ras_variable,
     inp_x = inp_nc.variables[x_variable]
     inp_y = inp_nc.variables[y_variable]
 
-    cellsize_x = abs(pd.np.mean([inp_x[i] - inp_x[i-1]
-                                 for i in range(1, len(inp_x))]))
-    cellsize_y = -abs(pd.np.mean([inp_y[i] - inp_y[i-1]
-                                  for i in range(1, len(inp_y))]))
+    cellsize_x = abs(np.mean([inp_x[i] - inp_x[i-1] for i in range(1, len(inp_x))]))
+    cellsize_y = -abs(np.mean([inp_y[i] - inp_y[i-1] for i in range(1, len(inp_y))]))
 
     # Output
     out_driver = gdal.GetDriverByName('GTiff')
@@ -541,12 +536,12 @@ def NetCDF_to_Raster(input_nc, output_tiff, ras_variable,
     out_source = out_driver.Create(output_tiff, x_ncells, y_ncells,
                                    1, gdal_datatype)
     out_band = out_source.GetRasterBand(1)
-    out_band.SetNoDataValue(pd.np.asscalar(NoData_value))
+    out_band.SetNoDataValue(NoData_value.item())
 
     out_top_left_x = inp_x[0] - cellsize_x/2.0
     if inp_y[-1] > inp_y[0]:
         out_top_left_y = inp_y[-1] - cellsize_y/2.0
-        inp_array = pd.np.flipud(inp_array)
+        inp_array = np.flipud(inp_array)
     else:
         out_top_left_y = inp_y[0] - cellsize_y/2.0
 
@@ -589,7 +584,7 @@ def Apply_Filter(input_tiff, output_tiff, number_of_passes):
     y_ncells = inp_lyr.RasterYSize
 
     # Filter
-    inp_array[inp_array == NoData_value] = pd.np.nan
+    inp_array[inp_array == NoData_value] = np.nan
     out_array = array_filter(inp_array, number_of_passes)
 
     # Output
@@ -710,21 +705,21 @@ def Interpolation_Default(input_shp, field_name, output_tiff,
         y.append(point_inp[1])
         z.append(feature_inp.GetField(field_name))
 
-    x = pd.np.array(x)
-    y = pd.np.array(y)
-    z = pd.np.array(z)
+    x = np.array(x)
+    y = np.array(y)
+    z = np.array(z)
 
     # Grid
-    X, Y = pd.np.meshgrid(pd.np.linspace(x_min + cellsize/2.0,
+    X, Y = np.meshgrid(np.linspace(x_min + cellsize/2.0,
                                          x_max - cellsize/2.0,
                                          x_ncells),
-                          pd.np.linspace(y_min + cellsize/2.0,
+                          np.linspace(y_min + cellsize/2.0,
                                          y_max - cellsize/2.0,
                                          y_ncells))
 
     # Interpolate
     out_array = griddata((x, y), z, (X, Y), method=method)
-    out_array = pd.np.flipud(out_array)
+    out_array = np.flipud(out_array)
 
     # Save raster
     Array_to_Raster(out_array, output_tiff, ll_corner, cellsize, inp_wkt)
@@ -860,10 +855,10 @@ def get_mean_neighbors(array, index, include_cell=False):
         if include_cell:
             neighbors_ls = neighbors_ls + [(xi, yi)]
         values_ls = [array[i] for i in neighbors_ls]
-        if pd.np.isnan(values_ls).all():
+        if np.isnan(values_ls).all():
             cells += 1
         else:
-            value = pd.np.nanmean(values_ls)
+            value = np.nanmean(values_ls)
             stay = False
     return value
 
@@ -875,8 +870,8 @@ def array_filter(array, number_of_passes=1):
     """
     while number_of_passes >= 1:
         ny, nx = array.shape
-        arrayf = pd.np.empty(array.shape)
-        arrayf[:] = pd.np.nan
+        arrayf = np.empty(array.shape)
+        arrayf[:] = np.nan
         for j in range(ny):
             for i in range(nx):
                 arrayf[j, i] = get_mean_neighbors(array, (j, i), True)

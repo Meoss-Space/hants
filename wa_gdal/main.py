@@ -11,6 +11,7 @@ Module: hants
 from __future__ import division
 import netCDF4
 import pandas as pd
+import numpy as np
 import math
 from .davgis.functions import (Spatial_Reference, List_Datasets, Clip,
                                Resample, Raster_to_Array, NetCDF_to_Raster)
@@ -49,11 +50,9 @@ def create_netcdf(rasters_path, name_format, start_date, end_date,
     be used to run HANTS.
     '''
     # Latitude and longitude
-    lat_ls = pd.np.arange(latlim[0] + 0.5*cellsize, latlim[1] + 0.5*cellsize,
-                          cellsize)
+    lat_ls = np.arange(latlim[0] + 0.5*cellsize, latlim[1] + 0.5*cellsize, cellsize)
     lat_ls = lat_ls[::-1]  # ArcGIS numpy
-    lon_ls = pd.np.arange(lonlim[0] + 0.5*cellsize, lonlim[1] + 0.5*cellsize,
-                          cellsize)
+    lon_ls = np.arange(lonlim[0] + 0.5*cellsize, lonlim[1] + 0.5*cellsize, cellsize)
     lat_n = len(lat_ls)
     lon_n = len(lon_ls)
     spa_ref = Spatial_Reference(epsg)
@@ -65,11 +64,10 @@ def create_netcdf(rasters_path, name_format, start_date, end_date,
     ras_ls = List_Datasets(rasters_path, 'tif')
 
     # Cell code
-    temp_ll_ls = [pd.np.arange(x, x + lon_n)
-                  for x in range(1, lat_n*lon_n, lon_n)]
-    code_ls = pd.np.array(temp_ll_ls)
+    temp_ll_ls = [np.arange(x, x + lon_n) for x in range(1, lat_n*lon_n, lon_n)]
+    code_ls = np.array(temp_ll_ls)
 
-    empty_vec = pd.np.empty((lat_n, lon_n))
+    empty_vec = np.empty((lat_n, lon_n))
     empty_vec[:] = fill_val
 
     # Create netcdf file
@@ -187,11 +185,11 @@ def HANTS_netcdf(nc_path, nb, nf, HiLo, low, high, fet, dod, delta,
     [rows, cols, ztime] = original_values.shape
     size_st = cols*rows
 
-    values_hants = pd.np.empty((rows, cols, ztime))
-    outliers_hants = pd.np.empty((rows, cols, ztime))
+    values_hants = np.empty((rows, cols, ztime))
+    outliers_hants = np.empty((rows, cols, ztime))
 
-    values_hants[:] = pd.np.nan
-    outliers_hants[:] = pd.np.nan
+    values_hants[:] = np.nan
+    outliers_hants[:] = np.nan
 
     # Additional parameters
     ni = len(time_var)
@@ -206,9 +204,9 @@ def HANTS_netcdf(nc_path, nb, nf, HiLo, low, high, fet, dod, delta,
                                                          lat_values[m],
                                                          lon_values[n])
 
-            y = pd.np.array(original_values[m, n, :])
+            y = np.array(original_values[m, n, :], dtype=np.float64)
 
-            y[~pd.np.isfinite(y)] = fill_val
+            y[~np.isfinite(y)] = fill_val
 
             [yr, outliers] = HANTS(ni, nb, nf, y, ts, HiLo,
                                    low, high, fet, dod, delta, fill_val)
@@ -220,9 +218,7 @@ def HANTS_netcdf(nc_path, nb, nf, HiLo, low, high, fet, dod, delta,
 
     nc_file.variables['hants_values'][:] = values_hants
     nc_file.variables['outliers'][:] = outliers_hants
-    nc_file.variables['combined_values'][:] = pd.np.where(outliers_hants,
-                                                          values_hants,
-                                                          original_values)
+    nc_file.variables['combined_values'][:] = np.where(outliers_hants, values_hants, original_values)
     # Close netcdf file
     nc_file.close()
 
@@ -264,11 +260,11 @@ def HANTS_singlepoint(nc_path, point, nb, nf, HiLo, low, high, fet, dod,
             latx = lat_min
 
     # Get lat-lon index in the netcdf file
-    lat_closest = lat.flat[pd.np.abs(lat - latx).argmin()]
-    lon_closest = lon.flat[pd.np.abs(lon - lonx).argmin()]
+    lat_closest = lat.flat[np.abs(lat - latx).argmin()]
+    lon_closest = lon.flat[np.abs(lon - lonx).argmin()]
 
-    lat_i = pd.np.where(lat == lat_closest)[0][0]
-    lon_i = pd.np.where(lon == lon_closest)[0][0]
+    lat_i = np.where(lat == lat_closest)[0][0]
+    lon_i = np.where(lon == lon_closest)[0][0]
 
     # Read values
     original_values = nc_file.variables['original_values'][lat_i, lon_i, :]
@@ -278,17 +274,17 @@ def HANTS_singlepoint(nc_path, point, nb, nf, HiLo, low, high, fet, dod,
     ts = range(ni)
 
     # HANTS
-    y = pd.np.array(original_values)
+    y = np.array(original_values)
 
-    y[~pd.np.isfinite(y)] = fill_val
+    y[~np.isfinite(y)] = fill_val
 
     [hants_values, outliers] = HANTS(ni, nb, nf, y, ts, HiLo, low, high, fet,
                                      dod, delta, fill_val)
     # Plot
-    top = 1.15*max(pd.np.nanmax(original_values),
-                   pd.np.nanmax(hants_values))
-    bottom = 1.15*min(pd.np.nanmin(original_values),
-                      pd.np.nanmin(hants_values))
+    top = 1.15*max(np.nanmax(original_values),
+                   np.nanmax(hants_values))
+    bottom = 1.15*min(np.nanmin(original_values),
+                      np.nanmin(hants_values))
     ylim = [bottom, top]
 
     plt.plot(time, hants_values, 'r-', label='HANTS')
@@ -329,13 +325,13 @@ def HANTS(ni, nb, nf, y, ts, HiLo, low, high, fet, dod, delta, fill_val):
     http://nl.mathworks.com/matlabcentral/fileexchange/38841-matlab-implementation-of-harmonic-analysis-of-time-series--hants-
     '''
     # Arrays
-    mat = pd.np.zeros((min(2*nf+1, ni), ni))
+    mat = np.zeros((min(2*nf+1, ni), ni))
     # amp = np.zeros((nf + 1, 1))
 
     # phi = np.zeros((nf+1, 1))
-    yr = pd.np.zeros((ni, 1))
+    yr = np.zeros((ni, 1))
     y_len = len(y)
-    outliers = pd.np.zeros((1, y_len))
+    outliers = np.zeros((1, y_len))
 
     # Filter
     sHiLo = 0
@@ -349,32 +345,32 @@ def HANTS(ni, nb, nf, y, ts, HiLo, low, high, fet, dod, delta, fill_val):
     # dg = 180.0/math.pi
     mat[0, :] = 1.0
 
-    ang = 2*math.pi*pd.np.arange(nb)/nb
-    cs = pd.np.cos(ang)
-    sn = pd.np.sin(ang)
+    ang = 2*math.pi*np.arange(nb)/nb
+    cs = np.cos(ang)
+    sn = np.sin(ang)
 
-    i = pd.np.arange(1, nf+1)
-    for j in pd.np.arange(ni):
-        index = pd.np.mod(i*ts[j], nb)
+    i = np.arange(1, nf+1)
+    for j in np.arange(ni):
+        index = np.mod(i*ts[j], nb)
         mat[2 * i-1, j] = cs.take(index)
         mat[2 * i, j] = sn.take(index)
 
-    p = pd.np.ones_like(y)
+    p = np.ones_like(y)
     bool_out = (y < low) | (y > high)
     p[bool_out] = 0
     outliers[bool_out.reshape(1, y.shape[0])] = 1
-    nout = pd.np.sum(p == 0)
+    nout = np.sum(p == 0)
 
     if nout > noutmax:
-        if pd.np.isclose(y, fill_val).any():
-            ready = pd.np.array([True])
+        if np.isclose(y, fill_val).any():
+            ready = np.array([True])
             yr = y
-            outliers = pd.np.zeros((y.shape[0]), dtype=int)
+            outliers = np.zeros((y.shape[0]), dtype=int)
             outliers[:] = fill_val
         else:
             raise Exception('Not enough data points.')
     else:
-        ready = pd.np.zeros((y.shape[0]), dtype=bool)
+        ready = np.zeros((y.shape[0]), dtype=bool)
 
     nloop = 0
     nloopmax = ni
@@ -382,16 +378,16 @@ def HANTS(ni, nb, nf, y, ts, HiLo, low, high, fet, dod, delta, fill_val):
     while ((not ready.all()) & (nloop < nloopmax)):
 
         nloop += 1
-        za = pd.np.matmul(mat, p*y)
+        za = np.matmul(mat, p*y)
 
-        A = pd.np.matmul(pd.np.matmul(mat, pd.np.diag(p)),
-                         pd.np.transpose(mat))
-        A = A + pd.np.identity(nr)*delta
+        A = np.matmul(np.matmul(mat, np.diag(p)),
+                         np.transpose(mat))
+        A = A + np.identity(nr)*delta
         A[0, 0] = A[0, 0] - delta
 
-        zr = pd.np.linalg.solve(A, za)
+        zr = np.linalg.solve(A, za)
 
-        yr = pd.np.matmul(pd.np.transpose(mat), zr)
+        yr = np.matmul(np.transpose(mat), zr)
         diffVec = sHiLo*(yr-y)
         err = p*diffVec
 
@@ -497,21 +493,23 @@ def plot_point(nc_path, point, ylim=None):
             latx = lat_min
 
     # Get lat-lon index in the netcdf file
-    lat_closest = lat.flat[pd.np.abs(lat - latx).argmin()]
-    lon_closest = lon.flat[pd.np.abs(lon - lonx).argmin()]
+    lat_closest = lat.flat[np.abs(lat - latx).argmin()]
+    lon_closest = lon.flat[np.abs(lon - lonx).argmin()]
 
-    lat_i = pd.np.where(lat == lat_closest)[0][0]
-    lon_i = pd.np.where(lon == lon_closest)[0][0]
+    lat_i = np.where(lat == lat_closest)[0][0]
+    lon_i = np.where(lon == lon_closest)[0][0]
 
     # Read values
-    values_o = nc_file.variables['original_values'][lat_i, lon_i, :]
-    values_h = nc_file.variables['hants_values'][lat_i, lon_i, :]
+    values_o = np.array(nc_file.variables['original_values'][lat_i, lon_i, :], dtype=np.float64)  # CORRECTION : force float64, évite MaskedArray
+    values_h = np.array(nc_file.variables['hants_values'][lat_i, lon_i, :], dtype=np.float64)
+
+    # Remplace fill_value par NaN pour nanmax/nanmin
+    values_o[values_o == -9999.0] = np.nan
+    values_h[values_h == -9999.0] = np.nan
 
     if not ylim:
-        top = 1.15*max(pd.np.nanmax(values_o),
-                       pd.np.nanmax(values_h))
-        bottom = 1.15*min(pd.np.nanmin(values_o),
-                          pd.np.nanmin(values_h))
+        top = 1.15 * max(np.nanmax(values_o), np.nanmax(values_h))
+        bottom = 1.15 * min(np.nanmin(values_o), np.nanmin(values_h))
         ylim = [bottom, top]
 
     # Plot
@@ -541,7 +539,7 @@ def makediag3d(M):
     Computing diagonal for each row of a 2d array.
     Reference: http://stackoverflow.com/q/27214027/2459096
     '''
-    b = pd.np.zeros((M.shape[0], M.shape[1]*M.shape[1]))
+    b = np.zeros((M.shape[0], M.shape[1]*M.shape[1]))
     b[:, ::M.shape[1]+1] = M
     # Return
     return b.reshape(M.shape[0], M.shape[1], M.shape[1])
