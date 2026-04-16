@@ -491,17 +491,18 @@ def plot_point(nc_path, point, ylim=None):
         ylim = [bottom, top]
 
     # Plot
-    plt.plot(time, values_h, 'r-', label='HANTS')
-    plt.plot(time, values_o, 'b.', label='Original data')
+    fig, ax = plt.subplots()
 
-    plt.ylim(ylim[0], ylim[1])
-    plt.legend(loc=4)
-    plt.xlabel('time')
-    plt.ylabel('values')
-    plt.gcf().autofmt_xdate()
-    plt.axes().set_title('Point: lon {0:.2f}, lat {1:.2f}'.format(lon_closest,
-                                                                  lat_closest))
-    plt.axes().set_aspect(0.5*(time[-1] - time[0]).days/(ylim[1] - ylim[0]))
+    ax.plot(time, values_h, 'r-', label='HANTS')
+    ax.plot(time, values_o, 'b.', label='Original data')
+
+    ax.set_ylim(ylim[0], ylim[1])
+    ax.legend(loc=4)
+    ax.set_xlabel('time')
+    ax.set_ylabel('values')
+    fig.autofmt_xdate()
+    ax.set_title('Point: lon {0:.2f}, lat {1:.2f}'.format(float(lon_closest), float(lat_closest)))
+    ax.set_aspect(0.5 * (time[-1] - time[0]).days / (ylim[1] - ylim[0]))
 
     plt.show()
 
