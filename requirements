@@ -1,0 +1,29 @@
+rpy2
+gdal
+pandas
+netcdf4
+numpy
+
+
+
+✅ 1. Ajouter le dépôt CRAN officiel
+
+Installe d’abord les dépendances :
+
+sudo apt update
+sudo apt install --no-install-recommends software-properties-common dirmngr
+
+Ajoute la clé CRAN :
+
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://cloud.r-project.org/bin/linux/ubuntu/marutter_pubkey.asc  | sudo tee /etc/apt/keyrings/cran.asc
+✅ 2. Ajouter le repo R (pour Ubuntu 24.04)
+echo "deb [signed-by=/etc/apt/keyrings/cran.asc] https://cloud.r-project.org/bin/linux/ubuntu noble-cran40/"  | sudo tee /etc/apt/sources.list.d/cran.list
+✅ 3. Installer R
+sudo apt update
+sudo apt install r-base
+✅ 4. Vérifier la version
+R --version
+
+👉 Tu devrais obtenir une version récente (≥ 4.5 si disponible sur CRAN au moment de l’installation).
+sudo apt install r-base
