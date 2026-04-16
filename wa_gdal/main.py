@@ -454,13 +454,13 @@ def plot_point(nc_path, point, ylim=None):
     lon = nc_file.variables['longitude'][:]
 
     # Check that the point falls within the extent of the netcdf file
-    lon_max = max(lon)
-    lon_min = min(lon)
-    lat_max = max(lat)
-    lat_min = min(lat)
+    lon_max = float(max(lon))
+    lon_min = float(min(lon))
+    lat_max = float(max(lat))
+    lat_min = float(min(lat))
+
     if not (lon_min < lonx < lon_max) or not (lat_min < latx < lat_max):
-        warnings.warn('The point lies outside the extent of the netcd file. '
-                      'The closest cell is plotted.')
+        warnings.warn('The point lies outside the extent of the netcd file. The closest cell is plotted.')
         if lonx > lon_max:
             lonx = lon_max
         elif lonx < lon_min:
