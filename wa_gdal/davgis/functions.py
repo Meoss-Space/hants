@@ -198,7 +198,7 @@ def Raster_to_Array(input_tiff, ll_corner, x_ncells, y_ncells, values_type='floa
     return array
 
 
-def Resample(input_tiff, output_tiff, cellsize, method=None, NoData_value=-9999):
+def Resample(input_tiff, output_tiff, cellsize, method='NearestNeighbour', NoData_value=-9999):
     """
     Resamples a raster to a different spatial resolution
     """
