@@ -89,9 +89,9 @@ def create_netcdf(rasters_path, name_format, start_date, end_date, latlim, lonli
     lon_var.units = 'degrees_east'
     lon_var.standard_name = 'longitude'
 
-    time_var = nc_file.createVariable('time', 'l', ('time'),
-                                      fill_value=fill_val)
+    time_var = nc_file.createVariable('time', 'i4', ('time',))
     time_var.standard_name = 'time'
+    time_var.units = 'days since 1900-01-01'
     time_var.calendar = 'gregorian'
 
     code_var = nc_file.createVariable('code', 'i4', ('latitude', 'longitude'), fill_value=fill_val)
@@ -113,7 +113,9 @@ def create_netcdf(rasters_path, name_format, start_date, end_date, latlim, lonli
     # Load data
     lat_var[:] = lat_ls
     lon_var[:] = lon_ls
-    time_var[:] = dates_ls
+
+    dates_datetime = [datetime.strptime(d, '%Y%m%d') for d in dates_ls]
+    time_var[:] = netCDF4.date2num(dates_datetime, units='days since 1900-01-01', calendar='gregorian')
     code_var[:] = code_ls
 
     # temp folder
@@ -448,8 +450,8 @@ def plot_point(nc_path, point, ylim=None):
 
     nc_file = netCDF4.Dataset(nc_path, 'r')
 
-    time = [pd.to_datetime(i, format='%Y%m%d')
-            for i in nc_file.variables['time'][:]]
+    time_var = nc_file.variables['time']
+    time = [pd.Timestamp(netCDF4.num2date(t, units=time_var.units, calendar=time_var.calendar).strftime('%Y-%m-%d')) for t in time_var[:]]
 
     lat = nc_file.variables['latitude'][:]
     lon = nc_file.variables['longitude'][:]
